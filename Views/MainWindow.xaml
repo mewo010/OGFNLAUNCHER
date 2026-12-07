@@ -1,0 +1,155 @@
+<Window x:Class="GameLauncher.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="UE4 Dev Launcher"
+        Width="920" Height="680"
+        MinWidth="720" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="UE4 Dev Launcher" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Launch local Unreal Engine 4 builds with an optional offline mock API."
+                       Foreground="{StaticResource MutedTextBrush}"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Settings -->
+        <Border Grid.Row="1"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="18"
+                IsEnabled="{Binding CanEditSettings}">
+            <StackPanel>
+
+                <TextBlock Text="Game executable" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             Text="{Binding ExecutablePath, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Full path to the game's .exe"/>
+                    <Button Grid.Column="1"
+                            Content="Browse file..."
+                            Margin="8,0,0,0"
+                            Command="{Binding BrowseExecutableCommand}"
+                            ToolTip="Pick the game .exe"/>
+                    <Button Grid.Column="2"
+                            Content="Browse folder..."
+                            Margin="8,0,0,0"
+                            Command="{Binding BrowseFolderCommand}"
+                            ToolTip="Pick an install folder and detect the executable"/>
+                </Grid>
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Display name" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Shown by the mock /profile route and passed as LAUNCHER_DISPLAY_NAME"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Custom launch arguments" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding CustomLaunchArgs, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Example: -windowed -ResX=1280 -ResY=720 -log"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Local API port" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,0,0,6"/>
+                        <TextBox Width="110"
+                                 Text="{Binding LocalServerPort, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Port for http://127.0.0.1:{port}"/>
+                    </StackPanel>
+                    <CheckBox Margin="24,0,0,6"
+                              VerticalAlignment="Bottom"
+                              Content="Start local mock API server when launching"
+                              IsChecked="{Binding AutoStartLocalServer}"/>
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,16,0,0">
+            <Button Content="Launch"
+                    MinWidth="130"
+                    Style="{StaticResource AccentButton}"
+                    Command="{Binding LaunchCommand}"/>
+            <Button Content="Stop"
+                    MinWidth="100"
+                    Margin="10,0,0,0"
+                    Style="{StaticResource DangerButton}"
+                    Command="{Binding StopCommand}"/>
+        </StackPanel>
+
+        <!-- Console -->
+        <Grid Grid.Row="3" Margin="0,18,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <TextBlock Text="Console" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Copy" Style="{StaticResource SmallButton}" Command="{Binding CopyLogCommand}"/>
+                    <Button Content="Clear" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Command="{Binding ClearLogCommand}"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    Background="{StaticResource ConsoleBrush}"
+                    BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <ScrollViewer x:Name="LogScrollViewer"
+                              Padding="12"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              ScrollChanged="LogScrollViewer_ScrollChanged">
+                    <ItemsControl ItemsSource="{Binding LogEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           FontFamily="Consolas"
+                                           FontSize="12"
+                                           Foreground="{StaticResource ConsoleTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="4"
+                   Margin="0,12,0,0"
+                   Text="{Binding StatusText}"
+                   Foreground="{StaticResource MutedTextBrush}"/>
+    </Grid>
+</Window>
